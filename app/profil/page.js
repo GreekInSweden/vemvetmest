@@ -167,7 +167,7 @@ export default function ProfilePage() {
         .single();
       setUsername(profile?.username || '');
       setAvatarUrl(profile?.avatar_url || null);
-      setDifficulty(profile?.difficulty || 'hard');
+      setDifficulty(profile?.difficulty === 'easy' ? 'easy' : 'hard');
       setIsChild(!!profile?.is_child);
 
       await loadLeagues(uid);
@@ -429,9 +429,8 @@ export default function ProfilePage() {
           </p>
           <div style={{ display: 'flex', gap: 10, marginBottom: 10, flexWrap: 'wrap' }}>
             {[
-              { key: 'hard', label: 'Svår', desc: 'Som idag, inga ledtrådar' },
-              { key: 'medium', label: 'Medel', desc: 'Ledtrådar kostar ett fel' },
-              { key: 'easy', label: 'Lätt', desc: 'Gratis ledtrådar, mer tid' }
+              { key: 'hard', label: 'Svår', desc: 'Tävlingsläget — inga ledtrådar, räknas i topplistorna' },
+              { key: 'easy', label: 'Lätt', desc: 'Gratis ledtrådar och mer tid — räknas inte i topplistorna' }
             ].map(opt => (
               <button
                 key={opt.key}

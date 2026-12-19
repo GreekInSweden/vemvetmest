@@ -253,7 +253,7 @@ export default function TopplistorPage() {
                 <div className="panel" style={{ marginTop: 8 }}>
                   {challengeLoading ? (
                     <p className="subhead">Laddar…</p>
-                  ) : challengeRows.length === 0 ? (
+                  ) : challengeRows.filter(r => r.difficulty !== 'easy').length === 0 ? (
                     <p className="subhead">Inga resultat än för det här passet.</p>
                   ) : (
                     <>
@@ -268,24 +268,6 @@ export default function TopplistorPage() {
                           </div>
                         </div>
                       ))}
-                      {challengeRows.some(r => r.difficulty === 'easy') && (
-                        <>
-                          <div className="subhead" style={{ marginTop: 14, marginBottom: 6, fontSize: 12 }}>
-                            Lätt-läge (räknas inte i topplistan)
-                          </div>
-                          {challengeRows.filter(r => r.difficulty === 'easy').map((row, i) => (
-                            <div key={'easy-' + row.username + i} className="row" style={{ marginBottom: 6, opacity: 0.7 }}>
-                              <div className="rank">—</div>
-                              <div className="flap revealed">
-                                <span className="name">{row.username}</span>
-                                <span className="value">
-                                  {row.guessed}/{row.total} &middot; {formatTime(row.seconds)}{row.completed ? ' ✓' : ''}
-                                </span>
-                              </div>
-                            </div>
-                          ))}
-                        </>
-                      )}
                     </>
                   )}
                 </div>

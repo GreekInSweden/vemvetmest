@@ -68,7 +68,8 @@ export default function PlayPage() {
       let hasPaid = false;
       if (uid) {
         const { data: profile } = await supabase.from('profiles').select('difficulty, child_package_id, is_admin, is_semi_admin, paid_until').eq('id', uid).single();
-        diff = profile?.difficulty || 'hard';
+        // Bara Svår och Lätt finns. Gamla 'medium'-konton räknas som Svår.
+        diff = profile?.difficulty === 'easy' ? 'easy' : 'hard';
         isAdmin = !!profile?.is_admin;
         // Admin och semi-admin (testare) kommer förbi alla spärrar, så
         // att de kan testa spel via admin-länkarna.
@@ -280,10 +281,6 @@ export default function PlayPage() {
     }
     if (result.done) return;
 
-    if (difficultyRef.current === 'medium') {
-      missesRef.current += 1;
-      setMisses(missesRef.current);
-    }
     setHintMsg(`💡 Rad #${result.rank} börjar på "${result.firstLetter}"`);
     setTimeout(() => setHintMsg(''), 4000);
   }
@@ -419,7 +416,7 @@ export default function PlayPage() {
         )}
         {difficulty !== 'hard' && (
           <div className="subhead" style={{ marginBottom: 12 }}>
-            Spelar på nivå <b style={{ color: 'var(--amber-glow)' }}>{difficulty === 'easy' ? 'Lätt' : 'Medel'}</b>
+            Spelar på nivå <b style={{ color: 'var(--amber-glow)' }}>Lätt</b>
             {difficulty === 'easy' ? ' — räknas inte i topplistorna.' : '.'}
           </div>
         )}
@@ -451,7 +448,7 @@ export default function PlayPage() {
               onClick={handleHint}
               disabled={finished}
             >
-              Ledtråd{difficulty === 'medium' ? ' (kostar ett fel)' : ''}
+              Ledtråd
             </button>
           )}
         </form>

@@ -114,7 +114,7 @@ export default function DailyPlayPage() {
         }
       }
 
-      const diff = profile?.difficulty || 'hard';
+      const diff = profile?.difficulty === 'easy' ? 'easy' : 'hard'; // gamla 'medium' = Svår
       setDifficulty(diff);
       difficultyRef.current = diff;
 
@@ -356,9 +356,6 @@ export default function DailyPlayPage() {
     }
     if (result.done) return;
 
-    if (difficultyRef.current === 'medium') {
-      missesRef.current += 1;
-    }
     setHintMsg(`💡 Rad #${result.rank} börjar på "${result.firstLetter}"`);
     setTimeout(() => setHintMsg(''), 4000);
   }
@@ -468,7 +465,7 @@ export default function DailyPlayPage() {
         )}
         {difficulty !== 'hard' && (
           <div className="subhead" style={{ marginBottom: 12 }}>
-            Spelar på nivå <b style={{ color: 'var(--amber-glow)' }}>{difficulty === 'easy' ? 'Lätt' : 'Medel'}</b>
+            Spelar på nivå <b style={{ color: 'var(--amber-glow)' }}>Lätt</b>
             {difficulty === 'easy' ? ' — räknas inte i topplistorna.' : '.'}
           </div>
         )}
@@ -498,7 +495,7 @@ export default function DailyPlayPage() {
               onClick={handleHint}
               disabled={finished}
             >
-              Ledtråd{difficulty === 'medium' ? ' (kostar ett fel)' : ''}
+              Ledtråd
             </button>
           )}
         </form>
