@@ -101,3 +101,5 @@ deploy behövs, listan dyker upp på startsidan automatiskt (så länge
   topplista i gränssnittet — bra nästa steg om ni vill ha tävlingsmoment.
 - Fler listor (t.ex. NHL, Nobelpristagare, Sveriges landskap, huvudstäder i
   Europa) kan läggas till i omgångar — hör av dig när du vill ha nästa batch.
+
+<!-- Testrad: Claude kan pusha grenar till det här repot. Kan tas bort. -->
