@@ -9,7 +9,10 @@ import {
   COMPANY_PRICE_PER_SEAT, COMPANY_MIN_SEATS, CHILD_PACKAGE_PRICE, CHILD_PACKAGE_MEMBER_PRICE
 } from '../../lib/swish';
 
-const TABS = { ...PLAN_PRICES, company: { label: 'Företag' }, child: { label: 'Barnpaket' } };
+// Företagsplanen är dold tills vidare. Sätt SHOW_COMPANY till true för att visa fliken igen
+// (all logik för den finns kvar).
+const SHOW_COMPANY = false;
+const TABS = { ...PLAN_PRICES, ...(SHOW_COMPANY ? { company: { label: 'Företag' } } : {}), child: { label: 'Barnpaket' } };
 const QR_SIZE = 260;
 
 export default function PrenumereraPage() {
@@ -186,7 +189,7 @@ export default function PrenumereraPage() {
       </div>
 
       <div className="upgrade-card" style={{ maxWidth: 480, margin: '0 auto 24px', textAlign: 'center' }}>
-        {plan === 'family' && <span className="upgrade-badge">4 konton — en på oss</span>}
+        {plan === 'family' && <span className="upgrade-badge">4 konton — ett gratis</span>}
         {isCompany && <span className="upgrade-badge">Skalbart för team och företag</span>}
         {isChild && <span className="upgrade-badge">{isMember ? 'Medlemspris — kopplas till en ny medlem' : 'Växande bibliotek — 50 nya spel/år'}</span>}
 
@@ -273,9 +276,8 @@ export default function PrenumereraPage() {
           {amount} kr{(isCompany || isChild) && <span style={{ fontSize: 15 }}> / år</span>}
         </div>
         <p className="subhead" style={{ marginBottom: 20 }}>
-          {plan === 'monthly' ? 'Gäller i cirka en månad från betalning.' :
-           plan === 'yearly' ? 'Gäller i ett helt år från betalning.' :
-           plan === 'family' ? '4 fristående konton i ett helt år. Du blir ägare av familjeplanen och får en kod att dela.' :
+          {plan === 'yearly' ? 'Gäller i ett helt år från betalning.' :
+           plan === 'family' ? '4 fristående konton i ett helt år. Du blir ägare av gruppen och får en kod att dela med de andra.' :
            isChild ? (isMember
              ? `Som betalande medlem betalar du bara ${CHILD_PACKAGE_MEMBER_PRICE} kr/år (ordinarie ${CHILD_PACKAGE_PRICE} kr). Du skapar en ny medlem nedan — paketet kopplas till det kontot. 50 utvalda spel anpassade för barn, och biblioteket växer med 50 nya spel varje år ni förnyar.`
              : `50 utvalda spel anpassade för barn — ${CHILD_PACKAGE_PRICE} kr/år. Är du betalande medlem kostar det bara ${CHILD_PACKAGE_MEMBER_PRICE} kr/år. Biblioteket växer med 50 nya spel varje år ni förnyar, och ni behåller alla tidigare års spel så länge prenumerationen är aktiv.`) :

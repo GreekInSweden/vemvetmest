@@ -40,8 +40,8 @@ export default function IntegritetspolicyPage() {
             den gäller. Vi lagrar aldrig kort- eller bankuppgifter — betalning sker via Swish,
             helt utanför vår tjänst, och vi ser bara att en betalning kommit in, inte några
             finansiella detaljer</li>
-          <li><b style={{ color: 'var(--amber-glow)' }}>Liga- och familjemedlemskap</b> — vilka privata ligor och
-            familjeplaner du är med i</li>
+          <li><b style={{ color: 'var(--amber-glow)' }}>Liga- och gruppmedlemskap</b> — vilka privata ligor och
+            grupper du är med i</li>
           <li><b style={{ color: 'var(--amber-glow)' }}>Meddelanden</b> — innehållet i frågor du skickar via
             "Kontakta oss" i din profil, samt våra svar</li>
           <li><b style={{ color: 'var(--amber-glow)' }}>Teknisk information</b> — IP-adress och liknande uppgifter som

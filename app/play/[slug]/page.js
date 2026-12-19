@@ -337,7 +337,7 @@ export default function PlayPage() {
           <div className="upgrade-title">Det här spelet ingår i medlemskapet</div>
           <p className="subhead" style={{ marginBottom: 18 }}>
             Som betalande medlem får du alla spel i biblioteket, Dagens utmaning,
-            egna ligor och topplistor — från 29 kr i månaden.
+            egna ligor och topplistor — 299 kr för hela året.
           </p>
           {paidLockedLoggedIn ? (
             <a href="/prenumerera" className="btn btn-primary" style={{ width: 'auto', padding: '13px 26px' }}>

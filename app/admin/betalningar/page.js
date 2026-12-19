@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
 import { PLAN_PRICES, COMPANY_PRICE_PER_SEAT, COMPANY_MIN_SEATS } from '../../../lib/swish';
 
+const SHOW_COMPANY_ADMIN = false;
+
 export default function AdminBetalningar() {
   const [paymentSearch, setPaymentSearch] = useState('');
   const [paymentResults, setPaymentResults] = useState([]);
@@ -393,18 +395,24 @@ export default function AdminBetalningar() {
                     {val.label} ({val.amount} kr)
                   </button>
                 ))}
-                <span style={{ borderLeft: '1px solid var(--line)', height: 24, margin: '0 4px' }} />
-                <input
-                  type="number"
-                  min={COMPANY_MIN_SEATS}
-                  value={companySeats[u.id] ?? COMPANY_MIN_SEATS}
-                  onChange={e => setCompanySeats(prev => ({ ...prev, [u.id]: e.target.value }))}
-                  className="field"
-                  style={{ width: 60, padding: '8px 10px' }}
-                />
-                <button className="btn btn-ghost" style={{ width: 'auto' }} onClick={() => markPaidCompany(u.id, u.username)}>
-                  Företag ({(Math.max(COMPANY_MIN_SEATS, parseInt(companySeats[u.id] || COMPANY_MIN_SEATS, 10))) * COMPANY_PRICE_PER_SEAT} kr)
-                </button>
+                {/* Företagsplanen är dold tills vidare (SHOW_COMPANY i prenumerera/page.js).
+                    Sätt SHOW_COMPANY_ADMIN till true längst upp i filen för att visa den igen. */}
+                {SHOW_COMPANY_ADMIN && (
+                  <>
+                    <span style={{ borderLeft: '1px solid var(--line)', height: 24, margin: '0 4px' }} />
+                    <input
+                      type="number"
+                      min={COMPANY_MIN_SEATS}
+                      value={companySeats[u.id] ?? COMPANY_MIN_SEATS}
+                      onChange={e => setCompanySeats(prev => ({ ...prev, [u.id]: e.target.value }))}
+                      className="field"
+                      style={{ width: 60, padding: '8px 10px' }}
+                    />
+                    <button className="btn btn-ghost" style={{ width: 'auto' }} onClick={() => markPaidCompany(u.id, u.username)}>
+                      Företag ({(Math.max(COMPANY_MIN_SEATS, parseInt(companySeats[u.id] || COMPANY_MIN_SEATS, 10))) * COMPANY_PRICE_PER_SEAT} kr)
+                    </button>
+                  </>
+                )}
               </div>
             )}
 

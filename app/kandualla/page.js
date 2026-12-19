@@ -279,8 +279,8 @@ export default function Dashboard() {
           </ul>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 18, flexWrap: 'wrap' }}>
             <div>
-              <div className="upgrade-price">29 kr<span> / månad</span></div>
-              <div className="subhead" style={{ fontSize: 12, marginTop: 2 }}>eller 299 kr för hela året</div>
+              <div className="upgrade-price">299 kr<span> / år</span></div>
+              <div className="subhead" style={{ fontSize: 12, marginTop: 2 }}>hela året, alla spel ingår</div>
             </div>
             <a href="/prenumerera" className="btn btn-primary" style={{ width: 'auto', padding: '13px 26px' }}>
               Bli medlem →

@@ -285,12 +285,12 @@ export default function ProfilePage() {
     if (!code) return;
     const { error } = await supabase.rpc('join_family_plan', { p_code: code });
     if (error) {
-      setFamilyMsg(error.message.includes('full') ? 'Familjeplanen är redan full.' : 'Ogiltig kod.');
+      setFamilyMsg(error.message.includes('full') ? 'Gruppen är redan full.' : 'Ogiltig kod.');
       return;
     }
     setFamilyCode('');
     setShowFamilyJoin(false);
-    setFamilyMsg('Du är nu med i familjeplanen!');
+    setFamilyMsg('Du är nu med i gruppen!');
     await loadFamilyPlan(userId);
   }
 
@@ -550,7 +550,7 @@ export default function ProfilePage() {
       {/* ================= BETALPLAN ================= */}
       {tab === 'betalplan' && (
         <>
-          <div className="cat-title" style={{ marginTop: 0 }}>Familjeplan</div>
+          <div className="cat-title" style={{ marginTop: 0 }}>Grupp</div>
 
           {familyPlan ? (
             <div className="plaque" style={{ cursor: 'default', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 6 }}>
@@ -565,11 +565,11 @@ export default function ProfilePage() {
           ) : (
             <>
               <p className="subhead" style={{ marginBottom: 10 }}>
-                Du är inte med i någon familjeplan. Har någon i din familj redan köpt en och
+                Du är inte med i någon grupp. Har någon redan köpt en grupp och
                 skickat dig en kod?
               </p>
               <button className="plaque" style={{ marginBottom: 10 }} onClick={() => { setShowFamilyJoin(s => !s); setFamilyMsg(''); }}>
-                Lös in familjekod
+                Lös in gruppkod
               </button>
               {showFamilyJoin && (
                 <form onSubmit={handleJoinFamilyPlan} className="panel" style={{ marginBottom: 16 }}>
@@ -585,7 +585,7 @@ export default function ProfilePage() {
                 </form>
               )}
               <p className="subhead" style={{ fontSize: 12.5 }}>
-                Ingen egen familjeplan än? Läs mer på <a href="/prenumerera">prenumerationssidan</a>.
+                Ingen egen grupp än? Läs mer på <a href="/prenumerera">prenumerationssidan</a>.
               </p>
             </>
           )}

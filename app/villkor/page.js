@@ -38,10 +38,8 @@ export default function VillkorPage() {
         <div className="cat-title">3. Medlemskap och priser</div>
         <p className="subhead" style={{ marginBottom: 8 }}>Vi erbjuder följande betalda planer:</p>
         <ul className="subhead" style={{ marginBottom: 20, paddingLeft: 20 }}>
-          <li><b style={{ color: 'var(--amber-glow)' }}>Månadsvis</b> — 29 kr, gäller cirka en månad från betalning</li>
           <li><b style={{ color: 'var(--amber-glow)' }}>Helår</b> — 299 kr, gäller ett år från betalning</li>
-          <li><b style={{ color: 'var(--amber-glow)' }}>Familj</b> — 897 kr/år för upp till 4 konton</li>
-          <li><b style={{ color: 'var(--amber-glow)' }}>Företag</b> — pris per plats och år, minst 5 platser</li>
+          <li><b style={{ color: 'var(--amber-glow)' }}>Grupp</b> — 897 kr/år för upp till 4 konton</li>
           <li><b style={{ color: 'var(--amber-glow)' }}>Barnpaket</b> — 99 kr/år (49 kr/år för betalande medlemmar), ger tillgång till ett separat, växande
             bibliotek av barnanpassade spel. Betalning görs och hanteras av en förälder/vårdnadshavare
             på barnets vägnar.</li>
