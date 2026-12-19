@@ -35,6 +35,9 @@ export default function Dashboard() {
   const [childLists, setChildLists] = useState([]);
   const [activeLeagues, setActiveLeagues] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [libraryLists, setLibraryLists] = useState([]);
+  const [librarySearch, setLibrarySearch] = useState('');
+  const [libraryCategory, setLibraryCategory] = useState('all');
 
   const [todayChallenge, setTodayChallenge] = useState(null);
   const [missedChallenges, setMissedChallenges] = useState([]);
@@ -84,7 +87,13 @@ export default function Dashboard() {
       .eq('user_id', uid)
       .eq('used_life', true)
       .gte('created_at', yearStart);
-    setLivesRemaining(Math.max(0, 5 - (count || 0)));
+    const { count: purchasedCount } = await supabase
+      .from('life_purchases')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', uid)
+      .eq('activated', true)
+      .gte('created_at', yearStart);
+    setLivesRemaining(Math.max(0, 5 + (purchasedCount || 0) - (count || 0)));
   }
 
   useEffect(() => {
@@ -171,6 +180,29 @@ export default function Dashboard() {
       const rows = (memberships || []).map(m => m.leagues).filter(Boolean);
       setActiveLeagues(rows.filter(l => l.status === 'approved'));
 
+      // Medlemsbiblioteket: alla spel utom barnpaketets. Gratisspelen
+      // (Synliga + Medlemsspel) ingår alltid. Övriga spel ingår när de
+      // är Testade. Spel i Dagens-utmaning-poolen hålls tillbaka tills
+      // de använts i en tidigare vecka, så ingen kan öva på en kommande
+      // eller missad utmaning i förväg.
+      const { data: allGames } = await supabase
+        .from('game_lists')
+        .select('id, slug, title, subtitle, category_id, featured, member_exclusive, daily_pool, tested, sort_order')
+        .or('child_package.is.null,child_package.eq.false')
+        .order('sort_order');
+      const nowSt = stockholmNow();
+      const weekday = ((nowSt.getDay() + 6) % 7) + 1;
+      const mondayDate = new Date(nowSt);
+      mondayDate.setDate(nowSt.getDate() - (weekday - 1));
+      const { data: pastChallenges } = await supabase
+        .from('daily_challenges')
+        .select('list_id')
+        .lt('challenge_date', ymd(mondayDate));
+      const usedPool = new Set((pastChallenges || []).map(r => r.list_id));
+      setLibraryLists((allGames || []).filter(g =>
+        g.featured || g.member_exclusive || (g.daily_pool ? usedPool.has(g.id) : g.tested)
+      ));
+
       if (active) {
         await loadDailyChallenges(uid);
       }
@@ -187,6 +219,14 @@ export default function Dashboard() {
   if (loading) {
     return <div className="wrap"><p className="subhead">Laddar…</p></div>;
   }
+
+  const showLibrary = loggedIn && isPaidActive && !launchAt;
+  const lockedExtraCount = libraryLists.filter(g => !g.featured && !g.member_exclusive).length;
+  const searchTerm = librarySearch.trim().toLowerCase();
+  const filteredLibrary = libraryLists.filter(g =>
+    (libraryCategory === 'all' || String(g.category_id) === libraryCategory) &&
+    (!searchTerm || g.title.toLowerCase().includes(searchTerm) || (g.subtitle || '').toLowerCase().includes(searchTerm))
+  );
 
   return (
     <div className="wrap">
@@ -228,7 +268,7 @@ export default function Dashboard() {
           <span className="upgrade-badge">Obegränsad tillgång</span>
           <div className="upgrade-title">Vill du tävla på riktigt?</div>
           <p className="subhead" style={{ maxWidth: 520, marginBottom: 0 }}>
-            104 nya utmaningar om året — två färska varje vecka, dolda tills du klickar in.
+            Alla spel i biblioteket, 104 nya utmaningar om året — två färska varje vecka, dolda tills du klickar in.
             Skapa egna ligor med kollegorna och jaga topplistan.
           </p>
           <ul className="upgrade-perks">
@@ -361,7 +401,9 @@ export default function Dashboard() {
             <div style={{ fontFamily: "'Oswald', sans-serif", textTransform: 'uppercase', fontSize: 20, color: 'var(--amber-glow)', margin: '6px 0' }}>
               Lås upp Dagens Utmaning →
             </div>
-            <div className="subhead">Dagens utmaning, ligor och topplistor kräver ett medlemskap. Tryck här för att betala.</div>
+            <div className="subhead">
+              Som medlem får du {lockedExtraCount > 0 ? <b style={{ color: 'var(--amber-glow)' }}>{lockedExtraCount} spel till</b> : 'alla spel'}, Dagens utmaning, ligor och topplistor. Tryck här för att bli medlem.
+            </div>
           </a>
         </>
       )}
@@ -371,7 +413,7 @@ export default function Dashboard() {
         <>
           <div className="cat-title" style={{ marginTop: 0, color: '#e0b37f' }}>Dina barnpaket-spel</div>
           <p className="subhead" style={{ marginBottom: 12 }}>
-            Låst upp genom en aktiv barnpaket-prenumeration (99 kr/år) — biblioteket växer med 50 nya spel varje år ni förnyar.
+            Låst upp genom en aktiv barnpaket-prenumeration (99 kr/år, 49 kr för betalande medlemmar) — biblioteket växer med 50 nya spel varje år ni förnyar.
           </p>
           <div className="list-grid" style={{ marginBottom: 10 }}>
             {childLists.map(l => (
@@ -388,7 +430,7 @@ export default function Dashboard() {
            Visas FÖRE de vanliga övningsspelen - ska kännas som en synlig
            belöning för att ha skapat konto, inte något man hittar efter
            att ha scrollat förbi det alla redan ser. ==== */}
-      {loggedIn && memberLists.length > 0 && (
+      {loggedIn && !showLibrary && memberLists.length > 0 && (
         <>
           <div className="cat-title" style={{ marginTop: loggedIn && isPaidActive ? 30 : 0, display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ color: '#8fb3e6' }}>Medlemsspel — den här månaden</span>
@@ -407,14 +449,57 @@ export default function Dashboard() {
         </>
       )}
 
+      {/* ==== MEDLEMSBIBLIOTEK: alla spel för betalande medlemmar ==== */}
+      {showLibrary && (
+        <>
+          <div className="cat-title" style={{ marginTop: 30 }}>Alla spel ({libraryLists.length})</div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+            <input
+              className="field"
+              style={{ flex: '2 1 200px', margin: 0 }}
+              placeholder="Sök bland alla spel…"
+              value={librarySearch}
+              onChange={e => setLibrarySearch(e.target.value)}
+            />
+            <select
+              className="field"
+              style={{ flex: '1 1 150px', margin: 0 }}
+              value={libraryCategory}
+              onChange={e => setLibraryCategory(e.target.value)}
+            >
+              <option value="all">Alla kategorier</option>
+              {categories.map(c => <option key={c.id} value={String(c.id)}>{c.name}</option>)}
+            </select>
+          </div>
+          {filteredLibrary.length === 0 && <p className="subhead">Inga spel matchar sökningen.</p>}
+          {[...categories, { id: null, name: 'Övrigt' }].map(cat => {
+            const catLists = filteredLibrary.filter(l => (cat.id === null ? !categories.some(c => c.id === l.category_id) : l.category_id === cat.id));
+            if (catLists.length === 0) return null;
+            return (
+              <div key={cat.id ?? 'ovrigt'}>
+                <div className="cat-title">{cat.name}</div>
+                <div className="list-grid">
+                  {catLists.map(l => (
+                    <a key={l.id} className="plaque" href={`/play/${l.slug}`}>
+                      <span className="tag">{cat.name}</span>
+                      {l.title}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </>
+      )}
+
       {/* ==== GRATIS ÖVNINGSSPEL: synliga direkt för alla, inloggad eller ej ==== */}
-      <div className="cat-title" style={{ marginTop: (loggedIn && isPaidActive) || (loggedIn && memberLists.length > 0) ? 30 : 0 }}>Övningsspel</div>
-      {lists.length === 0 && (
+      {!showLibrary && <div className="cat-title" style={{ marginTop: (loggedIn && isPaidActive) || (loggedIn && memberLists.length > 0) ? 30 : 0 }}>Övningsspel</div>}
+      {!showLibrary && lists.length === 0 && (
         <p className="subhead" style={{ marginBottom: 20 }}>
           Inga övningsspel är valda att synas just nu.
         </p>
       )}
-      {categories.map(cat => {
+      {!showLibrary && categories.map(cat => {
         const catLists = lists.filter(l => l.category_id === cat.id);
         if (catLists.length === 0) return null;
         return (

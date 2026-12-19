@@ -37,11 +37,22 @@ export default function AdminBetalningar() {
     });
     setPendingLifePurchases(byUser);
 
-    const { data: pending } = await supabase
+    // price_kr = vad paketet kostade när barnkontot skapades (49 kr för
+    // betalande medlemmar, annars 99). Faller tillbaka utan kolumnen om
+    // add-medlemsbibliotek.sql inte körts än.
+    const pendingFilter = `parent_id.in.(${profileIds.join(',')}),child_profile_id.in.(${profileIds.join(',')})`;
+    let { data: pending, error: pendingError } = await supabase
       .from('child_packages')
-      .select('id, parent_id, child_username_requested, child_profile_id, paid_until')
+      .select('id, parent_id, child_username_requested, child_profile_id, paid_until, price_kr')
       .eq('activated', false)
-      .or(`parent_id.in.(${profileIds.join(',')}),child_profile_id.in.(${profileIds.join(',')})`);
+      .or(pendingFilter);
+    if (pendingError) {
+      ({ data: pending } = await supabase
+        .from('child_packages')
+        .select('id, parent_id, child_username_requested, child_profile_id, paid_until')
+        .eq('activated', false)
+        .or(pendingFilter));
+    }
 
     const byParent = {};
     const byChild = {};
@@ -55,11 +66,18 @@ export default function AdminBetalningar() {
 
     const validPkgIds = (childPackageIds || []).filter(Boolean);
     if (validPkgIds.length > 0) {
-      const { data: active } = await supabase
+      let { data: active, error: activeError } = await supabase
         .from('child_packages')
-        .select('id, child_profile_id, paid_until')
+        .select('id, child_profile_id, paid_until, price_kr')
         .in('id', validPkgIds)
         .eq('activated', true);
+      if (activeError) {
+        ({ data: active } = await supabase
+          .from('child_packages')
+          .select('id, child_profile_id, paid_until')
+          .in('id', validPkgIds)
+          .eq('activated', true));
+      }
       const byChildActive = {};
       (active || []).forEach(p => { byChildActive[p.child_profile_id] = p; });
       setActivePackages(byChildActive);
@@ -99,8 +117,8 @@ export default function AdminBetalningar() {
     setPaymentMsg(`Extra liv aktiverat för "${username}".`);
   }
 
-  async function activateChildPackage(packageId, childProfileId, parentId, childUsername) {
-    const ok = window.confirm(`Aktivera barnpaket (99 kr/år) för "${childUsername}"?`);
+  async function activateChildPackage(packageId, childProfileId, parentId, childUsername, priceKr) {
+    const ok = window.confirm(`Aktivera barnpaket (${priceKr || 99} kr/år) för "${childUsername}"? Kontrollera att Swish-betalningen stämmer.`);
     if (!ok) return;
     setPaymentMsg('');
     const paidUntil = new Date();
@@ -125,8 +143,8 @@ export default function AdminBetalningar() {
     setPaymentMsg(`Barnpaketet är aktiverat till och med ${paidUntilStr}.`);
   }
 
-  async function renewChildPackage(packageId, childUsername) {
-    const ok = window.confirm(`Förnya barnpaket (99 kr/år) för "${childUsername}"? Ger tillgång till hela biblioteket plus årets nya spel i ytterligare ett år.`);
+  async function renewChildPackage(packageId, childUsername, priceKr) {
+    const ok = window.confirm(`Förnya barnpaket (${priceKr || 99} kr/år) för "${childUsername}"? Ger tillgång till hela biblioteket plus årets nya spel i ytterligare ett år.`);
     if (!ok) return;
     setPaymentMsg('');
     const paidUntil = new Date();
@@ -350,9 +368,9 @@ export default function AdminBetalningar() {
                 <button
                   className="btn btn-ghost"
                   style={{ width: 'auto', borderColor: '#c98f4f', color: '#e0b37f' }}
-                  onClick={() => activateChildPackage(myPendingPackage.id, myPendingPackage.child_profile_id, myPendingPackage.parent_id, u.username)}
+                  onClick={() => activateChildPackage(myPendingPackage.id, myPendingPackage.child_profile_id, myPendingPackage.parent_id, u.username, myPendingPackage.price_kr)}
                 >
-                  Aktivera barnpaket (99 kr/år)
+                  Aktivera barnpaket ({myPendingPackage.price_kr || 99} kr/år)
                 </button>
               </div>
             ) : myActivePackage ? (
@@ -363,9 +381,9 @@ export default function AdminBetalningar() {
                 <button
                   className="btn btn-ghost"
                   style={{ width: 'auto', borderColor: '#c98f4f', color: '#e0b37f' }}
-                  onClick={() => renewChildPackage(myActivePackage.id, u.username)}
+                  onClick={() => renewChildPackage(myActivePackage.id, u.username, myActivePackage.price_kr)}
                 >
-                  Förnya barnpaket (99 kr/år)
+                  Förnya barnpaket ({myActivePackage.price_kr || 99} kr/år)
                 </button>
               </div>
             ) : (
@@ -401,9 +419,9 @@ export default function AdminBetalningar() {
                     <button
                       className="btn btn-ghost"
                       style={{ width: 'auto', borderColor: '#c98f4f', color: '#e0b37f', padding: '4px 12px', fontSize: 12 }}
-                      onClick={() => activateChildPackage(c.id, c.child_profile_id, u.id, c.child_username_requested)}
+                      onClick={() => activateChildPackage(c.id, c.child_profile_id, u.id, c.child_username_requested, c.price_kr)}
                     >
-                      Aktivera barnpaket (99 kr/år)
+                      Aktivera barnpaket ({c.price_kr || 99} kr/år)
                     </button>
                   </div>
                 ))}

@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createServiceClient, checkListAccess } from '../../../../lib/gameAccess';
 
 // Visar hela facit. Tänkt att bara anropas när spelet redan är slut
 // (tid ute, gett upp, eller klarat allt). OBS: den här rutten litar
@@ -15,10 +15,12 @@ export async function POST(request) {
       return Response.json({ error: 'Ogiltig förfrågan.' }, { status: 400 });
     }
 
-    const supabaseAdmin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    );
+    const supabaseAdmin = createServiceClient();
+
+    const access = await checkListAccess(request, supabaseAdmin, listId);
+    if (!access.ok) {
+      return Response.json({ error: access.error }, { status: access.status });
+    }
 
     const { data: items } = await supabaseAdmin
       .from('list_items')

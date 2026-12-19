@@ -4,10 +4,10 @@ import { usePathname } from 'next/navigation';
 
 const SPEL_LINKS = [
   { href: '/admin/spel', label: '📁 Översikt' },
-  { href: '/admin/spel/synliga', label: 'Synliga' },
-  { href: '/admin/spel/medlemmar', label: 'Medlemsspel' },
+  { href: '/admin/spel/synliga', label: 'Gratis (Synliga)' },
+  { href: '/admin/spel/medlemmar', label: 'Gratis med konto' },
   { href: '/admin/spel/pool', label: 'Pool' },
-  { href: '/admin/spel/testade', label: 'Testade' },
+  { href: '/admin/spel/testade', label: 'Testade (bibliotek)' },
   { href: '/admin/spel/ej-tilldelade', label: 'Ej tilldelade' },
   { href: '/admin/spel/barnpaket', label: 'Barnpaket' }
 ];

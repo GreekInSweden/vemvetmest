@@ -28,10 +28,10 @@ export default function AdminSpelOverview() {
   if (loading) return <p className="subhead">Laddar…</p>;
 
   const cards = [
-    { href: '/admin/spel/synliga', label: 'Synliga spel', count: counts.featured, glow: 'var(--amber-glow)', border: 'var(--amber)' },
-    { href: '/admin/spel/medlemmar', label: 'Medlemsspel', count: counts.member, glow: '#9ab8e6', border: '#5b8fd6' },
+    { href: '/admin/spel/synliga', label: 'Gratis för alla (Synliga)', count: counts.featured, glow: 'var(--amber-glow)', border: 'var(--amber)' },
+    { href: '/admin/spel/medlemmar', label: 'Gratis med konto (Medlemsspel)', count: counts.member, glow: '#9ab8e6', border: '#5b8fd6' },
     { href: '/admin/spel/pool', label: 'Dagens utmaning-pool', count: counts.pool, glow: '#7fc98f', border: '#4f9e63' },
-    { href: '/admin/spel/testade', label: 'Testade spel', count: counts.tested, glow: '#e0b37f', border: '#c98f4f' },
+    { href: '/admin/spel/testade', label: 'Testade — ingår i medlemsbiblioteket', count: counts.tested, glow: '#e0b37f', border: '#c98f4f' },
     { href: '/admin/spel/ej-tilldelade', label: 'Ej tilldelade (testläge)', count: counts.untested, glow: '#bbb', border: '#888' },
     { href: '/admin/spel/barnpaket', label: 'Barnpaket', count: counts.childPackage, glow: '#e0b37f', border: '#c98f4f' }
   ];
@@ -41,6 +41,17 @@ export default function AdminSpelOverview() {
       <p className="subhead" style={{ marginBottom: 20 }}>
         {counts.total} spel totalt. Klicka in i en kategori för att se, redigera och flytta spel mellan lägena.
       </p>
+      <div className="panel" style={{ marginBottom: 20 }}>
+        <div className="subhead" style={{ fontSize: 13, lineHeight: 1.6 }}>
+          <b style={{ color: 'var(--amber-glow)' }}>Så styr du vad som är gratis och vad som kräver medlemskap:</b><br />
+          • <b>Synliga</b> = gratis för alla, även utan konto.<br />
+          • <b>Medlemsspel</b> = gratis, men man måste ha ett konto.<br />
+          • <b>Testade</b> = ingår i biblioteket som betalande medlemmar får tillgång till.<br />
+          • Betalande medlemmar får alla spel i de tre grupperna ovan. Barnpaketets spel ligger kvar separat.<br />
+          • <b>Ej tilldelade</b> syns inte för medlemmar förrän du markerar dem som Testade (admin och semi-admin kan alltid testa dem via 🔍-länken).<br />
+          • Spel i <b>Poolen</b> hålls tillbaka från biblioteket tills de använts som Dagens utmaning en tidigare vecka.
+        </div>
+      </div>
       <div className="list-grid">
         {cards.map(c => (
           <a

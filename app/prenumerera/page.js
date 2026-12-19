@@ -6,7 +6,7 @@ import { supabase } from '../../lib/supabaseClient';
 import { timeUntil, formatCountdown } from '../../lib/countdown';
 import {
   buildSwishLink, SWISH_NUMBER, PLAN_PRICES,
-  COMPANY_PRICE_PER_SEAT, COMPANY_MIN_SEATS, CHILD_PACKAGE_PRICE
+  COMPANY_PRICE_PER_SEAT, COMPANY_MIN_SEATS, CHILD_PACKAGE_PRICE, CHILD_PACKAGE_MEMBER_PRICE
 } from '../../lib/swish';
 
 const TABS = { ...PLAN_PRICES, company: { label: 'Företag' }, child: { label: 'Barnpaket' } };
@@ -16,6 +16,7 @@ export default function PrenumereraPage() {
   const [plan, setPlan] = useState('yearly');
   const [seats, setSeats] = useState(COMPANY_MIN_SEATS);
   const [username, setUsername] = useState(null);
+  const [isMember, setIsMember] = useState(false);
   const [loading, setLoading] = useState(true);
   const [launchAt, setLaunchAt] = useState(null);
   const [launchRemaining, setLaunchRemaining] = useState(null);
@@ -43,10 +44,12 @@ export default function PrenumereraPage() {
       if (sessionData.session) {
         const { data: profile } = await supabase
           .from('profiles')
-          .select('username')
+          .select('username, paid_until, is_admin')
           .eq('id', sessionData.session.user.id)
           .single();
         setUsername(profile?.username || null);
+        const todayStr = new Date().toISOString().slice(0, 10);
+        setIsMember(!!profile?.is_admin || (!!profile?.paid_until && profile.paid_until >= todayStr));
       }
       const { data: settingsRow } = await supabase.from('app_settings').select('launch_at').eq('id', 1).single();
       if (settingsRow?.launch_at) {
@@ -100,7 +103,10 @@ export default function PrenumereraPage() {
 
   const isCompany = plan === 'company';
   const isChild = plan === 'child';
-  const amount = isCompany ? seats * COMPANY_PRICE_PER_SEAT : (isChild ? CHILD_PACKAGE_PRICE : PLAN_PRICES[plan].amount);
+  // Betalande medlemmar betalar 49 kr, övriga 99 kr. Priset sparas även
+  // på servern när barnkontot skapas, så admin ser vad som ska ha betalats.
+  const childPrice = isMember ? CHILD_PACKAGE_MEMBER_PRICE : CHILD_PACKAGE_PRICE;
+  const amount = isCompany ? seats * COMPANY_PRICE_PER_SEAT : (isChild ? childPrice : PLAN_PRICES[plan].amount);
   // Swish avvisar länken ("felaktig länk") om meddelandet innehåller
   // understreck (bekräftat genom test) - byter ut alla tecken som inte
   // är bokstäver/siffror/bindestreck mot bindestreck för säkerhets skull.
@@ -144,7 +150,7 @@ export default function PrenumereraPage() {
         <div className="eyebrow">Kan Du Alla Medlemskap</div>
         <h1 className="brand">Tävla på riktigt</h1>
         <p className="subhead" style={{ maxWidth: 480, margin: '0 auto' }}>
-          Dagliga utmaningar, egna ligor och topplistor att skryta med.
+          Alla spel, dagliga utmaningar, egna ligor och topplistor att skryta med.
         </p>
       </header>
 
@@ -182,7 +188,7 @@ export default function PrenumereraPage() {
       <div className="upgrade-card" style={{ maxWidth: 480, margin: '0 auto 24px', textAlign: 'center' }}>
         {plan === 'family' && <span className="upgrade-badge">4 konton — en på oss</span>}
         {isCompany && <span className="upgrade-badge">Skalbart för team och företag</span>}
-        {isChild && <span className="upgrade-badge">Växande bibliotek — 50 nya spel/år</span>}
+        {isChild && <span className="upgrade-badge">{isMember ? 'Medlemspris — kopplas till en ny medlem' : 'Växande bibliotek — 50 nya spel/år'}</span>}
 
         {isCompany && (
           <div style={{ marginBottom: 16 }}>
@@ -270,7 +276,9 @@ export default function PrenumereraPage() {
           {plan === 'monthly' ? 'Gäller i cirka en månad från betalning.' :
            plan === 'yearly' ? 'Gäller i ett helt år från betalning.' :
            plan === 'family' ? '4 fristående konton i ett helt år. Du blir ägare av familjeplanen och får en kod att dela.' :
-           isChild ? '50 utvalda spel anpassade för barn — 99 kr/år. Biblioteket växer med 50 nya spel varje år ni förnyar, och ni behåller alla tidigare års spel så länge prenumerationen är aktiv.' :
+           isChild ? (isMember
+             ? `Som betalande medlem betalar du bara ${CHILD_PACKAGE_MEMBER_PRICE} kr/år (ordinarie ${CHILD_PACKAGE_PRICE} kr). Du skapar en ny medlem nedan — paketet kopplas till det kontot. 50 utvalda spel anpassade för barn, och biblioteket växer med 50 nya spel varje år ni förnyar.`
+             : `50 utvalda spel anpassade för barn — ${CHILD_PACKAGE_PRICE} kr/år. Är du betalande medlem kostar det bara ${CHILD_PACKAGE_MEMBER_PRICE} kr/år. Biblioteket växer med 50 nya spel varje år ni förnyar, och ni behåller alla tidigare års spel så länge prenumerationen är aktiv.`) :
            `${seats} fristående konton i ett helt år, samlade i en egen privat liga med gemensam topplista.`}
         </p>
 

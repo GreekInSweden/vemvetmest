@@ -4,10 +4,10 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
 
 export const TIERS = [
-  { key: 'featured', label: 'SYN', title: 'Synligt för alla', color: 'var(--amber)', glow: 'var(--amber-glow)' },
-  { key: 'member_exclusive', label: 'MED', title: 'Medlemsspel (kräver konto, inte betalning)', color: '#5b8fd6', glow: '#9ab8e6' },
+  { key: 'featured', label: 'SYN', title: 'Gratis för alla (syns och kan spelas utan konto)', color: 'var(--amber)', glow: 'var(--amber-glow)' },
+  { key: 'member_exclusive', label: 'MED', title: 'Gratis med konto (kräver inloggning, inte betalning)', color: '#5b8fd6', glow: '#9ab8e6' },
   { key: 'daily_pool', label: 'POOL', title: 'Kan slumpas fram som Dagens utmaning', color: '#4f9e63', glow: '#7fc98f' },
-  { key: 'tested', label: 'TEST', title: 'Kvalitetstestat och godkänt av dig', color: '#c98f4f', glow: '#e0b37f' }
+  { key: 'tested', label: 'TEST', title: 'Testat och godkänt — ingår i medlemsbiblioteket (betalande)', color: '#c98f4f', glow: '#e0b37f' }
 ];
 
 // filterTier: en av TIERS[].key, eller 'untested' för spel utan någon markering alls

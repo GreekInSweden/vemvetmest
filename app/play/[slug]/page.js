@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { supabase } from '../../../lib/supabaseClient';
+import { gameApi } from '../../../lib/gameApi';
 
 function formatValue(item, list) {
   const v = Number(item.value);
@@ -43,6 +44,8 @@ export default function PlayPage() {
   const difficultyRef = useRef('hard');
   const [memberLocked, setMemberLocked] = useState(false);
   const [childPackageLocked, setChildPackageLocked] = useState(false);
+  const [paidLocked, setPaidLocked] = useState(false);
+  const [paidLockedLoggedIn, setPaidLockedLoggedIn] = useState(false);
   const inputRef = useRef(null);
   const timerRef = useRef(null);
   const guessedRef = useRef(new Set());
@@ -61,10 +64,17 @@ export default function PlayPage() {
       let diff = 'hard';
       let childPackageActive = false;
       let isAdmin = false;
+      let isStaff = false;
+      let hasPaid = false;
       if (uid) {
-        const { data: profile } = await supabase.from('profiles').select('difficulty, child_package_id, is_admin').eq('id', uid).single();
+        const { data: profile } = await supabase.from('profiles').select('difficulty, child_package_id, is_admin, is_semi_admin, paid_until').eq('id', uid).single();
         diff = profile?.difficulty || 'hard';
         isAdmin = !!profile?.is_admin;
+        // Admin och semi-admin (testare) kommer förbi alla spärrar, så
+        // att de kan testa spel via admin-länkarna.
+        isStaff = isAdmin || !!profile?.is_semi_admin;
+        const todayForPaid = new Date().toISOString().slice(0, 10);
+        hasPaid = !!profile?.paid_until && profile.paid_until >= todayForPaid;
         if (profile?.child_package_id) {
           const { data: pkg } = await supabase.from('child_packages').select('paid_until').eq('id', profile.child_package_id).single();
           const todayStr = new Date().toISOString().slice(0, 10);
@@ -83,13 +93,23 @@ export default function PlayPage() {
       setList(listRow);
       listRef.current = listRow;
 
-      if (listRow.child_package && !childPackageActive && !isAdmin) {
+      if (listRow.child_package && !childPackageActive && !isStaff) {
         setChildPackageLocked(true);
         return;
       }
 
       if (listRow.member_exclusive && !uid) {
         setMemberLocked(true);
+        return;
+      }
+
+      // Medlemsbiblioteket: alla spel som inte är markerade gratis
+      // (Synliga = gratis för alla, Medlemsspel = gratis med konto)
+      // öppnas av ett betalt medlemskap.
+      const isFree = !!listRow.featured || !!listRow.member_exclusive;
+      if (!listRow.child_package && !isFree && !hasPaid && !isStaff) {
+        setPaidLockedLoggedIn(!!uid);
+        setPaidLocked(true);
         return;
       }
 
@@ -161,11 +181,7 @@ export default function PlayPage() {
 
     // Nu när spelet är slut - hämta hela facit för att visa i brädet
     try {
-      const res = await fetch('/api/game/reveal', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ listId: listRef.current.id })
-      });
+      const res = await gameApi('/api/game/reveal', { listId: listRef.current.id });
       const data = await res.json();
       const fullRevealed = { ...revealedRef.current };
       (data.items || []).forEach(it => { fullRevealed[it.rank] = { name: it.name, value: it.value }; });
@@ -200,15 +216,11 @@ export default function PlayPage() {
 
     let result;
     try {
-      const res = await fetch('/api/game/guess', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const res = await gameApi('/api/game/guess', {
           listId: listRef.current.id,
           guess: raw,
           guessedRanks: Array.from(guessedRef.current)
-        })
-      });
+        });
       result = await res.json();
     } catch {
       showToast('Kunde inte kontrollera gissningen - försök igen.');
@@ -261,11 +273,7 @@ export default function PlayPage() {
     if (finishedRef.current || difficultyRef.current === 'hard' || !listRef.current) return;
     let result;
     try {
-      const res = await fetch('/api/game/hint', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ listId: listRef.current.id, guessedRanks: Array.from(guessedRef.current) })
-      });
+      const res = await gameApi('/api/game/hint', { listId: listRef.current.id, guessedRanks: Array.from(guessedRef.current) });
       result = await res.json();
     } catch {
       return;
@@ -309,12 +317,42 @@ export default function PlayPage() {
           <span className="upgrade-badge">Barnpaket krävs</span>
           <div className="upgrade-title">Det här spelet ingår i Barnpaketet</div>
           <p className="subhead" style={{ marginBottom: 18 }}>
-            En förälder köper Barnpaketet (99 kr/år) och paketet aktiveras av oss — ingen kod behövs.
+            En betalande medlem köper Barnpaketet (49 kr/år, annars 99 kr/år) och paketet aktiveras av oss — ingen kod behövs.
             Kontot är kanske inte aktiverat än, eller så har prenumerationen gått ut och behöver förnyas.
           </p>
           <a href="/prenumerera" className="btn btn-primary" style={{ width: 'auto', padding: '13px 26px' }}>
             Läs mer →
           </a>
+        </div>
+      </div>
+    );
+  }
+
+  if (paidLocked) {
+    return (
+      <div className="wrap">
+        <div className="topbar"><a className="btn btn-ghost" href="/">&larr; Alla spel</a></div>
+        <div className="upgrade-card">
+          <span className="upgrade-badge">Kräver medlemskap</span>
+          <div className="upgrade-title">Det här spelet ingår i medlemskapet</div>
+          <p className="subhead" style={{ marginBottom: 18 }}>
+            Som betalande medlem får du alla spel i biblioteket, Dagens utmaning,
+            egna ligor och topplistor — från 29 kr i månaden.
+          </p>
+          {paidLockedLoggedIn ? (
+            <a href="/prenumerera" className="btn btn-primary" style={{ width: 'auto', padding: '13px 26px' }}>
+              Bli medlem →
+            </a>
+          ) : (
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <a href="/signup" className="btn btn-primary" style={{ width: 'auto', padding: '13px 26px' }}>
+                Skapa konto →
+              </a>
+              <a href="/login" className="btn btn-ghost" style={{ width: 'auto', padding: '13px 26px' }}>
+                Logga in
+              </a>
+            </div>
+          )}
         </div>
       </div>
     );

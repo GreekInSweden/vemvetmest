@@ -42,10 +42,15 @@ export default function VillkorPage() {
           <li><b style={{ color: 'var(--amber-glow)' }}>Helår</b> — 299 kr, gäller ett år från betalning</li>
           <li><b style={{ color: 'var(--amber-glow)' }}>Familj</b> — 897 kr/år för upp till 4 konton</li>
           <li><b style={{ color: 'var(--amber-glow)' }}>Företag</b> — pris per plats och år, minst 5 platser</li>
-          <li><b style={{ color: 'var(--amber-glow)' }}>Barnpaket</b> — 99 kr/år, ger tillgång till ett separat, växande
+          <li><b style={{ color: 'var(--amber-glow)' }}>Barnpaket</b> — 99 kr/år (49 kr/år för betalande medlemmar), ger tillgång till ett separat, växande
             bibliotek av barnanpassade spel. Betalning görs och hanteras av en förälder/vårdnadshavare
             på barnets vägnar.</li>
         </ul>
+        <p className="subhead" style={{ marginBottom: 8 }}>
+          Ett betalt medlemskap ger tillgång till spelbiblioteket (alla spel utom Barnpaketets), Dagens
+          utmaning, ligor, topplistor och Party. Vilka spel som är gratis och vilka som ingår i
+          medlemskapet bestämmer vi och kan ändra över tid.
+        </p>
         <p className="subhead" style={{ marginBottom: 20 }}>
           Priserna kan komma att ändras. Prisändringar gäller inte redan betalda, pågående perioder.
         </p>

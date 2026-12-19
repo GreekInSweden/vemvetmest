@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { supabase } from '../../../lib/supabaseClient';
+import { gameApi } from '../../../lib/gameApi';
 import { timeUntil, formatCountdown } from '../../../lib/countdown';
 
 function stockholmNow() {
@@ -258,11 +259,7 @@ export default function DailyPlayPage() {
     clearInterval(timerRef.current);
 
     try {
-      const res = await fetch('/api/game/reveal', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ listId: listRef.current.id })
-      });
+      const res = await gameApi('/api/game/reveal', { listId: listRef.current.id });
       const data = await res.json();
       const fullRevealed = { ...revealedRef.current };
       (data.items || []).forEach(it => { fullRevealed[it.rank] = { name: it.name, value: it.value }; });
@@ -295,15 +292,11 @@ export default function DailyPlayPage() {
 
     let result;
     try {
-      const res = await fetch('/api/game/guess', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const res = await gameApi('/api/game/guess', {
           listId: listRef.current.id,
           guess: raw,
           guessedRanks: Array.from(guessedRef.current)
-        })
-      });
+        });
       result = await res.json();
     } catch {
       showToast('Kunde inte kontrollera gissningen - försök igen.');
@@ -355,11 +348,7 @@ export default function DailyPlayPage() {
     if (finishedRef.current || difficultyRef.current === 'hard' || !listRef.current) return;
     let result;
     try {
-      const res = await fetch('/api/game/hint', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ listId: listRef.current.id, guessedRanks: Array.from(guessedRef.current) })
-      });
+      const res = await gameApi('/api/game/hint', { listId: listRef.current.id, guessedRanks: Array.from(guessedRef.current) });
       result = await res.json();
     } catch {
       return;

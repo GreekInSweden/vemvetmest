@@ -1,5 +1,5 @@
-import { createClient } from '@supabase/supabase-js';
 import { checkGuess } from '../../../../lib/gameMatch';
+import { createServiceClient, checkListAccess } from '../../../../lib/gameAccess';
 
 // Kollar en gissning helt server-side. Klienten skickar bara texten
 // och vilka ranks den redan har rätt på - den FULLA listan med facit
@@ -14,19 +14,13 @@ export async function POST(request) {
       return Response.json({ error: 'Ogiltig förfrågan.' }, { status: 400 });
     }
 
-    const supabaseAdmin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    );
+    const supabaseAdmin = createServiceClient();
 
-    const { data: listRow } = await supabaseAdmin
-      .from('game_lists')
-      .select('guess_mode')
-      .eq('id', listId)
-      .single();
-    if (!listRow) {
-      return Response.json({ error: 'Listan hittades inte.' }, { status: 404 });
+    const access = await checkListAccess(request, supabaseAdmin, listId, 'guess_mode');
+    if (!access.ok) {
+      return Response.json({ error: access.error }, { status: access.status });
     }
+    const listRow = access.listRow;
 
     const { data: items } = await supabaseAdmin
       .from('list_items')

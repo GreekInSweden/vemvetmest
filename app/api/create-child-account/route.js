@@ -76,16 +76,37 @@ export async function POST(request) {
       return Response.json({ error: 'Kontot skapades, men profilen kunde inte sättas upp: ' + profileError.message }, { status: 500 });
     }
 
-    const { data: pkg, error: pkgError } = await supabaseAdmin
+    // Priset avgörs här på servern, inte av webbläsaren: betalande
+    // medlemmar (eller admin) betalar 49 kr, alla andra 99 kr.
+    const { data: parentProfile } = await supabaseAdmin
+      .from('profiles')
+      .select('paid_until, is_admin')
+      .eq('id', parentUser.id)
+      .single();
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const parentIsMember = !!parentProfile?.is_admin || (!!parentProfile?.paid_until && parentProfile.paid_until >= todayStr);
+    const priceKr = parentIsMember ? 49 : 99;
+
+    const baseRow = {
+      parent_id: parentUser.id,
+      child_username_requested: childUsername,
+      child_profile_id: childId,
+      activated: false
+    };
+    let { data: pkg, error: pkgError } = await supabaseAdmin
       .from('child_packages')
-      .insert({
-        parent_id: parentUser.id,
-        child_username_requested: childUsername,
-        child_profile_id: childId,
-        activated: false
-      })
+      .insert({ ...baseRow, price_kr: priceKr })
       .select('id')
       .single();
+    // Om kolumnen price_kr inte lagts till i databasen än (se
+    // add-medlemsbibliotek.sql) sparar vi paketet utan pris istället.
+    if (pkgError && /price_kr/i.test(pkgError.message || '')) {
+      ({ data: pkg, error: pkgError } = await supabaseAdmin
+        .from('child_packages')
+        .insert(baseRow)
+        .select('id')
+        .single());
+    }
 
     if (pkgError) {
       await supabaseAdmin.auth.admin.deleteUser(childId);
