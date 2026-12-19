@@ -42,7 +42,7 @@ export async function GET(request) {
   const isoWeekday = ((now.getDay() + 6) % 7) + 1; // 1=mån ... 7=sön
   const today = ymd(now);
 
-  if (![1, 3].includes(isoWeekday)) {
+  if (![1, 5].includes(isoWeekday)) {
     return Response.json({ skipped: true, reason: 'not a challenge day', today, isoWeekday });
   }
 
@@ -78,7 +78,7 @@ export async function GET(request) {
     .map(Number);
   const chosen = candidates[Math.floor(Math.random() * candidates.length)];
 
-  const weekdayNames = { 1: 'måndag', 3: 'onsdag' };
+  const weekdayNames = { 1: 'måndag', 5: 'fredag' };
 
   const { error: insertError } = await supabase.from('daily_challenges').insert({
     challenge_date: today,

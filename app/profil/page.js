@@ -666,7 +666,7 @@ export default function ProfilePage() {
 
           <div className="cat-title" style={{ marginTop: 34 }}>Liv — missade utmaningar</div>
           <p className="subhead" style={{ marginBottom: 10 }}>
-            Missar du Dagens utmaning en dag kan du spela den i efterhand på fredagen samma vecka,
+            Missar du Dagens utmaning en dag kan du spela den i efterhand på lördagen samma vecka,
             om du har liv kvar. Fem liv ingår varje kalenderår.
           </p>
           {livesRemaining !== null && (

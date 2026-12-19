@@ -147,7 +147,7 @@ export default function AdminOverview() {
           </div>
           <p className="subhead" style={{ margin: '4px 0 0', fontSize: 12.5 }}>
             {launched
-              ? 'Cron-jobbet skapar nya utmaningar som vanligt varje måndag och onsdag.'
+              ? 'Cron-jobbet skapar nya utmaningar som vanligt varje måndag och fredag.'
               : 'Ingen ny utmaning skapas alls, oavsett vad som ligger i poolen — tryck igång när sidan är redo att lanseras.'}
           </p>
           {launchMsg && <p className="toast" style={{ margin: '6px 0 0' }}>{launchMsg}</p>}

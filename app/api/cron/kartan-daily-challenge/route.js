@@ -47,7 +47,7 @@ export async function GET(request) {
   const isoWeekday = ((now.getDay() + 6) % 7) + 1; // 1=mån ... 7=sön
   const today = ymd(now);
 
-  // Kartans dagar: tisdag (2) och torsdag (4) — KanDuAlla har måndag/onsdag.
+  // Kartans dagar: tisdag (2) och torsdag (4) — KanDuAlla har måndag/fredag.
   if (![2, 4].includes(isoWeekday)) {
     return Response.json({ skipped: true, reason: 'not a kartan challenge day', today, isoWeekday });
   }

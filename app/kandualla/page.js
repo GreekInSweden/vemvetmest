@@ -49,8 +49,8 @@ export default function Dashboard() {
     const now = stockholmNow();
     const isoWeekday = ((now.getDay() + 6) % 7) + 1;
     const todayStr = ymd(now);
-    setIsFridayCatchup(isoWeekday === 5);
-    setIsSaturdayReveal(isoWeekday === 6);
+    setIsFridayCatchup(isoWeekday === 6); // lördag = sista chansen
+    setIsSaturdayReveal(isoWeekday === 7); // söndag = topplistan avslöjas
 
     const monday = new Date(now);
     monday.setDate(now.getDate() - (isoWeekday - 1));
@@ -272,10 +272,10 @@ export default function Dashboard() {
             Skapa egna ligor med kollegorna och jaga topplistan.
           </p>
           <ul className="upgrade-perks">
-            <li>✓ <b>Dagens utmaning</b> — måndag och onsdag, hela året</li>
-            <li>✓ <b>Fredag</b> är sista chansen att lösa in ett liv om du missat något</li>
+            <li>✓ <b>Dagens utmaning</b> — måndag och fredag, hela året</li>
+            <li>✓ <b>Lördag</b> är sista chansen att lösa in ett liv om du missat något</li>
             <li>✓ <b>Egna privata ligor</b> med vänner och kollegor</li>
-            <li>✓ <b>Topplistor</b> — avslöjas varje lördag, totalt, per liga och per omgång</li>
+            <li>✓ <b>Topplistor</b> — avslöjas varje söndag, totalt, per liga och per omgång</li>
           </ul>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 18, flexWrap: 'wrap' }}>
             <div>
@@ -347,10 +347,10 @@ export default function Dashboard() {
 
           {isFridayCatchup && missedChallenges.length > 0 && (
             <>
-              <div className="cat-title">Fredag — sista chansen den här veckan</div>
+              <div className="cat-title">Lördag — sista chansen den här veckan</div>
               <p className="subhead" style={{ marginBottom: 10 }}>
                 Du har <b style={{ color: 'var(--amber-glow)' }}>{livesRemaining}</b> liv kvar i år.
-                Imorgon (lördag) avslöjas veckans resultat för alla — sista chansen att hänga med idag.
+                Imorgon (söndag) avslöjas veckans resultat för alla — sista chansen att hänga med idag.
               </p>
               <div className="list-grid" style={{ marginBottom: 20 }}>
                 {missedChallenges.map(c => (
@@ -378,11 +378,11 @@ export default function Dashboard() {
                 border: '1px solid var(--amber)'
               }}
             >
-              <div className="eyebrow">Lördag &middot; veckans resultat</div>
+              <div className="eyebrow">Söndag &middot; veckans resultat</div>
               <div style={{ fontFamily: "'Oswald', sans-serif", textTransform: 'uppercase', fontSize: 20, color: 'var(--amber-glow)', margin: '4px 0' }}>
                 Se var du hamnade →
               </div>
-              <div className="subhead">Måndagens och onsdagens ämnen är nu avslöjade i topplistan.</div>
+              <div className="subhead">Måndagens och fredagens ämnen är nu avslöjade i topplistan.</div>
             </a>
           )}
         </>

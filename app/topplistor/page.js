@@ -19,15 +19,15 @@ function mondayOf(dateStr) {
   d.setDate(d.getDate() - (isoWeekday - 1));
   return d;
 }
-// En utmaning avslöjas från och med LÖRDAG samma vecka (dvs efter att
-// fredagens liv-fönster stängt och veckans två pass är klara).
+// En utmaning avslöjas från och med SÖNDAG samma vecka (dvs efter att
+// lördagens liv-fönster stängt och veckans två pass är klara).
 function isRevealed(challengeDateStr) {
   const monday = mondayOf(challengeDateStr);
-  const saturday = new Date(monday);
-  saturday.setDate(monday.getDate() + 5);
-  const saturdayStr = ymd(saturday);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+  const sundayStr = ymd(sunday);
   const todayStr = ymd(stockholmNow());
-  return todayStr >= saturdayStr;
+  return todayStr >= sundayStr;
 }
 
 export default function TopplistorPage() {
@@ -232,7 +232,7 @@ export default function TopplistorPage() {
 
       <div className="cat-title">Tidigare utmaningar</div>
       <p className="subhead" style={{ marginBottom: 14 }}>
-        Ämnet visas från och med lördag samma vecka, när fredagens liv-fönster stängt.
+        Ämnet visas från och med söndag samma vecka, när lördagens liv-fönster stängt.
       </p>
 
       <div style={{ marginBottom: 20 }}>

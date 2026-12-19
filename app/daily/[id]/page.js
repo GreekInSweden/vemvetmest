@@ -160,7 +160,8 @@ export default function DailyPlayPage() {
       const isoWeekday = ((now.getDay() + 6) % 7) + 1;
       const today = ymd(now);
       const isToday = challengeRow.challenge_date === today;
-      const isFridayCatchup = isoWeekday === 5;
+      // Måndag och fredag är utmaningsdagar; lördag är sista chansen (liv).
+      const isFridayCatchup = isoWeekday === 6;
 
       const monday = new Date(now);
       monday.setDate(now.getDate() - (isoWeekday - 1));
@@ -193,7 +194,7 @@ export default function DailyPlayPage() {
       } else if (isFridayCatchup && withinThisWeek && livesRemaining <= 0) {
         setEligibility({ ok: false, reason: 'Du har inga liv kvar i år.' });
       } else if (!isFridayCatchup && !isToday) {
-        setEligibility({ ok: false, reason: 'Det här passet går bara att spela på sin egen dag, eller med ett liv på fredagen samma vecka.' });
+        setEligibility({ ok: false, reason: 'Det här passet går bara att spela på sin egen dag, eller med ett liv på lördagen samma vecka.' });
       } else {
         setEligibility({ ok: false, reason: 'Det här passet går inte längre att spela.' });
       }
