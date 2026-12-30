@@ -12,6 +12,9 @@ function formatValue(item, list) {
       return (v / 1e6).toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' milj. inv.';
     case 'year':
       return 'tillträdde ' + v;
+    case 'plain_year':
+      // Årtal ska inte få tusentalsmellanslag (2015, inte 2 015)
+      return String(v) + (list.value_suffix || '');
     default:
       return v.toLocaleString('sv-SE') + (list.value_suffix || '');
   }
